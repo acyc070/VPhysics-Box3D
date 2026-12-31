@@ -12,6 +12,11 @@ target_include_directories( source_sdk SYSTEM INTERFACE
 	"${SOURCE_SDK_SRC}/public/tier1"
 	"${SOURCE_SDK_SRC}/common"
 )
+if( WIN32 )
+	target_include_directories( source_sdk SYSTEM BEFORE INTERFACE
+		"${CMAKE_CURRENT_SOURCE_DIR}/compat/msvc"
+	)
+endif()
 
 target_compile_definitions( source_sdk INTERFACE
 	$<$<EQUAL:${CMAKE_SIZEOF_VOID_P},8>:PLATFORM_64BITS>
