@@ -41,11 +41,13 @@ add_library( tier1 STATIC
 	"${SOURCE_SDK_SRC}/tier1/characterset.cpp"
 	"${SOURCE_SDK_SRC}/tier1/convar.cpp"
 	"${SOURCE_SDK_SRC}/tier1/strtools.cpp"
-	"${SOURCE_SDK_SRC}/tier1/strtools_unicode.cpp"
 	"${SOURCE_SDK_SRC}/tier1/tier1.cpp"
 	"${SOURCE_SDK_SRC}/tier1/utlbuffer.cpp"
 	"${SOURCE_SDK_SRC}/tier1/utlstring.cpp"
 )
+if( EXISTS "${SOURCE_SDK_SRC}/tier1/strtools_unicode.cpp" )
+	target_sources( tier1 PRIVATE "${SOURCE_SDK_SRC}/tier1/strtools_unicode.cpp" )
+endif()
 if( NOT WIN32 )
 	target_sources( tier1 PRIVATE "${SOURCE_SDK_SRC}/tier1/qsort_s.cpp" )
 endif()

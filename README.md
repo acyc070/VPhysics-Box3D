@@ -31,7 +31,7 @@ For discussions, please join the Discord server [here](https://discord.gg/rbCJdZ
 
 ## Platforms
 
-One build works for both Garry's Mod and Source SDK 2013 Multiplayer games, just pick the preset for your platform.
+This branch targets Source SDK 2013 Singleplayer and uses single-precision floats to match the Source VPhysics ABI. The Windows presets use the pinned Singleplayer SDK. For Linux builds, provide a Linux-compatible SDK checkout with `-DSOURCE_SDK_DIR=/path/to/source-sdk-2013`; the Valve Singleplayer SDK branch does not compile with the configured Linux toolchain.
 
 | Preset | Builds | Tested |
 |:--|:--:|:--:|
@@ -87,6 +87,7 @@ Replace the game's own `vphysics` library with the one you built:
 | Garry's Mod | `bin/win64/vphysics.dll` (x64), `bin/vphysics.dll` (x86) | `bin/vphysics.so` |
 | Garry's Mod Dedicated Server | `bin/win64/vphysics.dll` (x64), `bin/vphysics.dll` (x86) | `bin/vphysics_srv.so` |
 | Source SDK Base 2013 Multiplayer | `bin/x64/vphysics.dll` (x64), `bin/vphysics.dll` (x86) | `bin/linux64/vphysics.so` (x64), `bin/vphysics.so` (x86) |
+| Source SDK Base 2013 Singleplayer | `bin/x64/vphysics.dll` (x64), `bin/vphysics.dll` (x86) | Use a Linux-compatible SDK checkout via `SOURCE_SDK_DIR` |
 | Source SDK Base 2013 Dedicated Server | `bin/x64/vphysics.dll` (x64), `bin/vphysics.dll` (x86) | `bin/linux64/vphysics_srv.so` (x64), `bin/vphysics_srv.so` (x86) |
 
 Keep in mind that Steam puts the original back whenever it verifies or updates the game files, so back it up and copy yours over again afterwards.

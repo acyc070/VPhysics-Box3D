@@ -13,7 +13,7 @@ body:
       label: Game
       options:
         - Garry's Mod
-        - Source SDK 2013 Multiplayer game or mod
+        - Source SDK 2013 Multiplayer or Singleplayer game or mod
     validations:
       required: true
 
