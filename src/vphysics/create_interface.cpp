@@ -11,11 +11,11 @@ DLL_EXPORT void *CreateInterface( const char *pName, int *pReturnCode )
 {
 	SetupBox3D();
 
-	static const bool statusPrinted = [] {
+	static const bool selfTestPassed = [] {
 		PrintVPhysicsStatus();
-		return true;
+		return RunBox3DSelfTest();
 	}();
-	(void)statusPrinted;
+	(void)selfTestPassed;
 
 	void *pInterface = nullptr;
 	if ( !std::strcmp( pName, VPHYSICS_INTERFACE_VERSION ) )
