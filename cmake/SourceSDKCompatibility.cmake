@@ -144,6 +144,56 @@ source_sdk_replace( "${SOURCE_SDK_STRTOOLS}"
 )
 
 set( SOURCE_SDK_MEMOVERRIDE "${SOURCE_SDK_SRC}/public/tier0/memoverride.cpp" )
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[#include "tier0/dbg.h"
+#include "tier0/memalloc.h"
+#include <string.h>
+#include <stdio.h>
+#include "memdbgoff.h"
+
+#ifdef _WIN32
+// ARG: crtdbg is necessary for certain definitions below,
+// but it also redefines malloc as a macro in release.
+// To disable this, we gotta define _DEBUG before including it.. BLEAH!
+#define _DEBUG 1
+#include "crtdbg.h"
+#ifdef NDEBUG
+#undef _DEBUG
+#endif
+
+// Turn this back off in release mode.
+#ifdef NDEBUG
+#undef _DEBUG
+#endif
+#elif POSIX
+#define __cdecl
+#endif]=]
+[=[#ifdef _WIN32
+// ARG: crtdbg is necessary for certain definitions below,
+// but it also redefines malloc as a macro in release.
+// To disable this, we gotta define _DEBUG before including it.. BLEAH!
+#define _DEBUG 1
+#include "crtdbg.h"
+#ifdef NDEBUG
+#undef _DEBUG
+#endif
+
+// Turn this back off in release mode.
+#ifdef NDEBUG
+#undef _DEBUG
+#endif
+#elif POSIX
+#define __cdecl
+#endif
+
+#include "tier0/dbg.h"
+#include "tier0/memalloc.h"
+#include <string.h>
+#include <stdio.h>
+#include "memdbgoff.h"
+]=]
+	"#include \"memdbgoff.h\"\n\n#if defined(_WIN32) && !defined(_X360)"
+)
 set( SOURCE_SDK_TRAILING_SPACE " " )
 set( SOURCE_SDK_MEMOVERRIDE_ALLOC_CALL_OLD
 	"#if _MSC_VER >= 1400\n#define ALLOC_CALL _CRTNOALIAS _CRTRESTRICT${SOURCE_SDK_TRAILING_SPACE}\n#define FREE_CALL _CRTNOALIAS${SOURCE_SDK_TRAILING_SPACE}\n#else\n#define ALLOC_CALL\n#define FREE_CALL\n#endif"
