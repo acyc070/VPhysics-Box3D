@@ -9,8 +9,7 @@
 #include <ctime>
 #include <vector>
 
-namespace
-{
+namespace {
 thread_local SpewType_t s_SpewType = SPEW_MESSAGE;
 SpewOutputFunc_t s_SpewOutputFunc = nullptr;
 AssertFailedNotifyFunc_t s_AssertFailedNotifyFunc = nullptr;
