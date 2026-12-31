@@ -142,3 +142,296 @@ source_sdk_replace( "${SOURCE_SDK_STRTOOLS}"
 	"if ( conv_t != (iconv_t)-1 )"
 	"if ( conv_t != (iconv_t)-1 )"
 )
+
+set( SOURCE_SDK_MEMOVERRIDE "${SOURCE_SDK_SRC}/public/tier0/memoverride.cpp" )
+set( SOURCE_SDK_TRAILING_SPACE " " )
+set( SOURCE_SDK_MEMOVERRIDE_ALLOC_CALL_OLD
+	"#if _MSC_VER >= 1400\n#define ALLOC_CALL _CRTNOALIAS _CRTRESTRICT${SOURCE_SDK_TRAILING_SPACE}\n#define FREE_CALL _CRTNOALIAS${SOURCE_SDK_TRAILING_SPACE}\n#else\n#define ALLOC_CALL\n#define FREE_CALL\n#endif"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+	"${SOURCE_SDK_MEMOVERRIDE_ALLOC_CALL_OLD}"
+[=[#if _MSC_VER >= 1900
+#define SUPPRESS_INVALID_PARAMETER_NO_INFO
+#define ALLOC_CALL __declspec(restrict)
+#define FREE_CALL
+#elif _MSC_VER >= 1400
+#define ALLOC_CALL _CRTNOALIAS _CRTRESTRICT
+#define FREE_CALL _CRTNOALIAS
+#else
+#define ALLOC_CALL
+#define FREE_CALL
+#endif]=]
+	"#define SUPPRESS_INVALID_PARAMETER_NO_INFO"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[#ifdef _WIN64
+void* __cdecl _malloc_base( size_t nSize )
+{
+	return AllocUnattributed( nSize );
+}
+#else
+void *_malloc_base( size_t nSize )
+{
+	return AllocUnattributed( nSize );
+}
+#endif
+
+void *_calloc_base( size_t nSize )
+{
+	void *pMem = AllocUnattributed( nSize );
+	memset(pMem, 0, nSize);
+	return pMem;
+}
+
+void *_realloc_base( void *pMem, size_t nSize )
+{
+	return ReallocUnattributed( pMem, nSize );
+}
+
+void *_recalloc_base( void *pMem, size_t nSize )
+{
+	void *pMemOut = ReallocUnattributed( pMem, nSize );
+	memset(pMemOut, 0, nSize);
+	return pMemOut;
+}]=]
+[=[#ifdef _WIN64
+#if defined(_MSC_VER) && _MSC_VER >= 1900
+_CRTRESTRICT
+#endif
+void* __cdecl _malloc_base( size_t nSize )
+{
+	return AllocUnattributed( nSize );
+}
+#else
+ALLOC_CALL void *_malloc_base( size_t nSize )
+{
+	return AllocUnattributed( nSize );
+}
+#endif
+
+#if defined(_MSC_VER) && _MSC_VER >= 1900
+ALLOC_CALL void *_calloc_base( size_t nCount, size_t nSize )
+{
+	void *pMem = AllocUnattributed( nSize * nCount );
+	memset(pMem, 0, nSize * nCount);
+	return pMem;
+}
+#else
+void *_calloc_base( size_t nSize )
+{
+	void *pMem = AllocUnattributed( nSize );
+	memset(pMem, 0, nSize);
+	return pMem;
+}
+#endif
+
+ALLOC_CALL void *_realloc_base( void *pMem, size_t nSize )
+{
+	return ReallocUnattributed( pMem, nSize );
+}
+
+#if defined(_MSC_VER) && _MSC_VER >= 1920
+ALLOC_CALL void *_recalloc_base( void *pMem, size_t nCount, size_t nSize )
+{
+	void *pMemOut = ReallocUnattributed( pMem, nSize * nCount );
+	if ( !pMem )
+		memset( pMemOut, 0, nSize * nCount );
+	return pMemOut;
+}
+#else
+ALLOC_CALL void *_recalloc_base( void *pMem, size_t nSize )
+{
+	void *pMemOut = ReallocUnattributed( pMem, nSize );
+	if ( !pMem )
+		memset( pMemOut, 0, nSize );
+	return pMemOut;
+}
+#endif]=]
+	"#if defined(_MSC_VER) && _MSC_VER >= 1920"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[void * __cdecl _calloc_crt(size_t count, size_t size)
+{
+	return _calloc_base( count * size );
+}]=]
+[=[void * __cdecl _calloc_crt(size_t count, size_t size)
+{
+#if defined(_MSC_VER) && _MSC_VER >= 1900
+	return _calloc_base( count, size );
+#else
+	return _calloc_base( count * size );
+#endif
+}]=]
+	"return _calloc_base( count, size );"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[void * __cdecl _recalloc_crt(void *ptr, size_t count, size_t size)
+{
+	return _recalloc_base( ptr, size * count );
+}]=]
+[=[void * __cdecl _recalloc_crt(void *ptr, size_t count, size_t size)
+{
+#if defined(_MSC_VER) && _MSC_VER >= 1920
+	return _recalloc_base( ptr, count, size );
+#else
+	return _recalloc_base( ptr, size * count );
+#endif
+}]=]
+	"return _recalloc_base( ptr, count, size );"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[ALLOC_CALL void * __cdecl _recalloc ( void * memblock, size_t count, size_t size )
+{
+	void *pMem = ReallocUnattributed( memblock, size * count );
+	memset( pMem, 0, size * count );
+	return pMem;
+}]=]
+[=[ALLOC_CALL void * __cdecl _recalloc ( void * memblock, size_t count, size_t size )
+{
+	void *pMem = ReallocUnattributed( memblock, size * count );
+	if ( !memblock )
+		memset( pMem, 0, size * count );
+	return pMem;
+}]=]
+	"if ( !memblock )"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[size_t _msize_base( void *pMem )
+{
+	return g_pMemAlloc->GetSize(pMem);
+}]=]
+[=[#if defined(_MSC_VER) && _MSC_VER >= 1930
+size_t _msize_base( void *pMem ) noexcept
+#else
+size_t _msize_base( void *pMem )
+#endif
+{
+	return g_pMemAlloc->GetSize(pMem);
+}]=]
+	"size_t _msize_base( void *pMem ) noexcept"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[#define AFNAME(var) __p_ ## var
+#define AFRET(var)  &var
+
+int _crtDbgFlag = _CRTDBG_ALLOC_MEM_DF;]=]
+[=[#define AFNAME(var) __p_##var
+#define AFRET(var)  &var
+#if defined(_crtDbgFlag)
+#undef _crtDbgFlag
+#endif
+#if defined(_crtBreakAlloc)
+#undef _crtBreakAlloc
+#endif
+
+int _crtDbgFlag = _CRTDBG_ALLOC_MEM_DF;]=]
+	"#undef _crtDbgFlag"
+)
+set( SOURCE_SDK_MEMOVERRIDE_VCRT_REPORT_OLD [=[int __cdecl _VCrtDbgReportA( int nRptType, const wchar_t * szFile, int nLine,@SOURCE_SDK_TRAILING_SPACE@
+							 const wchar_t * szModule, const wchar_t * szFormat, va_list arglist )
+{
+	Assert(0);
+	return 0;
+}]=] )
+string( CONFIGURE "${SOURCE_SDK_MEMOVERRIDE_VCRT_REPORT_OLD}" SOURCE_SDK_MEMOVERRIDE_VCRT_REPORT_OLD @ONLY )
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+	"${SOURCE_SDK_MEMOVERRIDE_VCRT_REPORT_OLD}"
+[=[#if _MSC_VER >= 1900
+int __cdecl _VCrtDbgReportA( int nRptType, void *ReturnAddress, const char *szFile, int nLine,
+							 const char *szModule, const char *szFormat, va_list arglist )
+{
+	Assert(0);
+	return 0;
+}
+#else
+int __cdecl _VCrtDbgReportA( int nRptType, const wchar_t *szFile, int nLine,
+							 const wchar_t *szModule, const wchar_t *szFormat, va_list arglist )
+{
+	Assert(0);
+	return 0;
+}
+#endif]=]
+	"int __cdecl _VCrtDbgReportA( int nRptType, void *ReturnAddress"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[size_t __cdecl _CrtSetDebugFillThreshold( size_t _NewDebugFillThreshold)
+{
+	assert(0);
+    return 0;
+}
+
+//===========================================
+// NEW!!! 64-bit
+
+char * __cdecl _strdup ( const char * string )
+{
+	int nSize = (int)strlen(string) + 1;
+	// Check for integer underflow.
+	if ( nSize <= 0 )
+		return NULL;
+	char *pCopy = (char*)AllocUnattributed( nSize );
+	if ( pCopy )
+		memcpy( pCopy, string, nSize );
+	return pCopy;
+}]=]
+[=[#if _MSC_VER < 1900
+size_t __cdecl _CrtSetDebugFillThreshold( size_t _NewDebugFillThreshold)
+{
+	assert(0);
+    return 0;
+}
+
+//===========================================
+// NEW!!! 64-bit
+
+char * __cdecl _strdup ( const char * string )
+{
+	int nSize = (int)strlen(string) + 1;
+	// Check for integer underflow.
+	if ( nSize <= 0 )
+		return NULL;
+	char *pCopy = (char*)AllocUnattributed( nSize );
+	if ( pCopy )
+		memcpy( pCopy, string, nSize );
+	return pCopy;
+}
+#endif]=]
+	"#if _MSC_VER < 1900"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+[=[wchar_t * __cdecl _wcsdup_dbg ( const wchar_t * string, int nBlockUse, const char * szFileName, int nLine )
+{
+	Assert(0);
+	return 0;
+}
+
+wchar_t * __cdecl _wcsdup ( const wchar_t * string )
+{
+	Assert(0);
+	return 0;
+}]=]
+[=[#if _MSC_VER < 1900
+wchar_t * __cdecl _wcsdup_dbg ( const wchar_t * string, int nBlockUse, const char * szFileName, int nLine )
+{
+	Assert(0);
+	return 0;
+}
+
+wchar_t * __cdecl _wcsdup ( const wchar_t * string )
+{
+	Assert(0);
+	return 0;
+}
+#endif]=]
+	"#if _MSC_VER < 1900\nwchar_t * __cdecl _wcsdup_dbg"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+	"#define MAX_LANG_LEN        64"
+	"#if _MSC_VER < 1900\n#define MAX_LANG_LEN        64"
+	"#if _MSC_VER < 1900\n#define MAX_LANG_LEN"
+)
+source_sdk_replace( "${SOURCE_SDK_MEMOVERRIDE}"
+	"#pragma warning(push)\n#pragma warning(disable: 4483)"
+	"#endif // _MSC_VER < 1900\n\n#pragma warning(push)\n#pragma warning(disable: 4483)"
+	"#endif // _MSC_VER < 1900\n\n#pragma warning(push)"
+)
