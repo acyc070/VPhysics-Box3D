@@ -15,6 +15,7 @@ add_library( vphysics SHARED
 	vphysics/physics_filter_table.cpp
 	vphysics/physics_fluid_controller.cpp
 	vphysics/physics_friction_snapshot.cpp
+	vphysics/math_compat.cpp
 	vphysics/physics_motion_controller.cpp
 	vphysics/physics_object.cpp
 	vphysics/physics_object_pair_hash.cpp

@@ -679,7 +679,7 @@ void CPhysicsEnvironment::SerializeObjectToBuffer( IPhysicsObject *pObject, unsi
 	const unsigned char *pRecord = reinterpret_cast<const unsigned char *>( &record );
 	constexpr size_t nNameEnd = offsetof( vphysics_save_cphysicsobject_t, pName ) + sizeof( record.pName );
 	constexpr size_t nGameIndexEnd = offsetof( vphysics_save_cphysicsobject_t, gameIndex ) + sizeof( record.gameIndex );
-	constexpr size_t nHingeAxis = offsetof( vphysics_save_cphysicsobject_t, hingeAxis );
+	const size_t nHingeAxis = offsetof( vphysics_save_cphysicsobject_t, hingeAxis );
 	std::memcpy( pBuffer, pRecord, offsetof( vphysics_save_cphysicsobject_t, pName ) );
 	std::memcpy( pBuffer + nNameEnd, pRecord + nNameEnd, nGameIndexEnd - nNameEnd );
 	std::memcpy( pBuffer + nHingeAxis, pRecord + nHingeAxis, OBJECT_RECORD_SIZE - nHingeAxis );

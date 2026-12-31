@@ -322,7 +322,7 @@ struct tm *Plat_localtime( const time_t *pTime, struct tm *pResult )
 #endif
 }
 
-bool Plat_IsInDebugSession()
+bool Plat_IsInDebugSession( bool )
 {
 	return false;
 }

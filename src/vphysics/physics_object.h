@@ -115,7 +115,7 @@ public:
 
 	void SetBuoyancyRatio( float ratio ) override { m_flBuoyancyRatio = ratio; }
 
-	float GetBuoyancyRatio() const override { return m_flBuoyancyRatio; }
+	float GetBuoyancyRatio() const { return m_flBuoyancyRatio; }
 
 	int GetMaterialIndex() const override { return m_nMaterialIndex; }
 

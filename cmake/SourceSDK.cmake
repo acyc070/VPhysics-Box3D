@@ -4,6 +4,8 @@ endif()
 
 set( SOURCE_SDK_SRC "${SOURCE_SDK_DIR}/src" )
 
+include( "${CMAKE_CURRENT_LIST_DIR}/SourceSDKCompatibility.cmake" )
+
 add_library( source_sdk INTERFACE )
 
 target_include_directories( source_sdk SYSTEM INTERFACE
