@@ -9,9 +9,14 @@
 
 #include <algorithm>
 
-CON_COMMAND( vbox_version, "Prints the VPhysics Box3D version, Box3D revision and build platform" )
+void PrintVPhysicsStatus()
 {
 	Msg( "VPhysics Box3D %s (Box3D %s) %s\n", VPHYSICS_VERSION, VPHYSICS_BOX3D_VERSION, VPHYSICS_PLATFORM );
+}
+
+CON_COMMAND( vbox_version, "Prints the VPhysics Box3D version, Box3D revision and build platform" )
+{
+	PrintVPhysicsStatus();
 }
 
 CPhysics g_Physics;

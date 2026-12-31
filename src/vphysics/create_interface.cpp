@@ -11,6 +11,12 @@ DLL_EXPORT void *CreateInterface( const char *pName, int *pReturnCode )
 {
 	SetupBox3D();
 
+	static const bool statusPrinted = [] {
+		PrintVPhysicsStatus();
+		return true;
+	}();
+	(void)statusPrinted;
+
 	void *pInterface = nullptr;
 	if ( !std::strcmp( pName, VPHYSICS_INTERFACE_VERSION ) )
 		pInterface = static_cast<IPhysics *>( &g_Physics );

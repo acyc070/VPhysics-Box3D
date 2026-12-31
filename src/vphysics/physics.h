@@ -38,3 +38,5 @@ private:
 };
 
 extern CPhysics g_Physics;
+
+void PrintVPhysicsStatus();
